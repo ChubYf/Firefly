@@ -3,7 +3,7 @@ title: Capstone,Keystone,Unicorn三剑客
 published: 2026-09-21
 description: Capstone,Keystone,Unicorn的简单学习
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---

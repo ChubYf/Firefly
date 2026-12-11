@@ -3,7 +3,7 @@ title: unidbg处理文件访问
 published: 2026-10-03
 description: unidbg处理文件访问
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---

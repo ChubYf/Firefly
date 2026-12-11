@@ -3,12 +3,13 @@ title: unidbg的trace
 published: 2026-10-15
 description: unidbg的trace
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---
 
 
+转载自：
 [Trace in Unidbg (一)](https://www.yuque.com/docs/share/80caf131-9f41-4e0b-b1b6-fa29e7d909eb?#%20%E3%80%8ATrace%20in%20Unidbg%EF%BC%88%E4%B8%80%EF%BC%89%E3%80%8B  )
 [Trace in Unidbg (二)](https://www.yuque.com/docs/share/5bb4de33-13cf-4eb0-beba-558af41ebd46?#%20%E3%80%8ATrace%20in%20Unidbg%EF%BC%88%E4%BA%8C%EF%BC%89%E3%80%8B  )
 

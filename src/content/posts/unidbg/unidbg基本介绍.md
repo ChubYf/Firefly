@@ -3,12 +3,15 @@ title: unidbg基本介绍
 published: 2026-09-27
 description: unidbg基本介绍
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---
 
-参考和学习文章：
+
+
+学习和参考文章：
+
 [unidbg基本介绍](https://www.yuque.com/lilac-2hqvv/xdwlsg/idgio0?singleDoc#%20%E3%80%8AUnidbg%20%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BB%8B%E7%BB%8D%E3%80%8B)
 [unidbg使用场景](https://www.yuque.com/lilac-2hqvv/xdwlsg/gri3ins5e22b5x7o?#%20%E3%80%8AUnidbg%20%E7%9A%84%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF%E3%80%8B)
 [创建模拟器和加载模块](https://www.yuque.com/lilac-2hqvv/lfssh8/ibfh81?#kGhCS)
@@ -18,7 +21,7 @@ draft: false
 # 基本框架
 unidbg 是一个基于 Java 的开源 **ARM 模拟执行框架**，核心目标是让开发者无需物理设备或完整系统模拟器，就能在桌面环境中加载并执行 Android 或 iOS 的原生库（`.so`/`.dylib`），并进行逆向分析与调试。
 
-### 🏗️ 模块架构：清晰的 Maven 多模块分层
+###  模块架构：清晰的 Maven 多模块分层
 
 unidbg 采用 Maven 多模块项目结构，通过分层设计实现了核心抽象、平台实现和后端引擎的解耦。
 
@@ -32,7 +35,7 @@ unidbg 采用 Maven 多模块项目结构，通过分层设计实现了核心抽
 | **KVM 后端** | `unidbg-kvm` | Linux 专属，利用 KVM 实现 **ARM64 硬件加速**模拟。 |
 | **Hypervisor 后端** | `unidbg-hypervisor` | macOS 专属，利用 Apple Hypervisor.framework 在 Apple Silicon（M1/M2）上实现**硬件加速**。 |
 
-### ⚙️ 核心架构：三层继承与可插拔后端
+###  核心架构：三层继承与可插拔后端
 
 核心架构围绕**三层继承体系**和**后端抽象层**展开，确保了框架的灵活性与可扩展性。
 
@@ -42,18 +45,18 @@ unidbg 采用 Maven 多模块项目结构，通过分层设计实现了核心抽
 
 **后端抽象层**是核心架构的关键，它允许 `Backend` 接口有不同的实现。模拟器的执行、内存访问、寄存器读写等操作都通过该接口委托给具体的后端引擎（如 Unicorn、Dynarmic）完成，从而实现执行引擎的“可插拔”。
 
-### 📱 平台模块的核心职责
+### 平台模块的核心职责
 
 *   **Android 模块**：核心是 `AndroidElfLoader`，负责加载 ELF 文件、解析符号、管理依赖。同时，`DalvikVM` 模拟了 JNI 调用环境，使得 `JNI_OnLoad` 等函数可以被调用，并支持通过 `createDalvikVM(apkFile)` 传入 APK 文件以利用部分签名校验信息。
 *   **iOS 模块**：核心是 `MachOLoader`，负责加载 Mach-O 二进制文件（包括 FAT 二进制）。它集成了 Objective-C 和 Swift 运行时模拟，需要显式激活才能正确处理 iOS 应用的运行时行为。
 
-### 🔧 调试与 Hook 支持
+### 调试与 Hook 支持
 
 unidbg 提供了丰富的调试手段。默认的 Unicorn 后端支持控制台调试器、GDB stub 以及指令和内存读写追踪。在 Hook 方面，框架支持多种方式：
 *   **Inline Hook**：借助 **Dobby** 库，通过重写指令序列来重定向执行流，可以 Hook 任意函数。
 *   **导入 Hook**：在 Android 平台上，通过 **xHook** 修改 ELF 的 GOT/PLT 表来拦截库导入。iOS 平台则支持 **fishhook**、**substrate** 和 **whale**。
 
-### 💻 使用示例：加载并调用 SO 函数
+###  使用示例：加载并调用 SO 函数
 
 一个典型的使用流程通常包含以下步骤：
 
@@ -73,7 +76,7 @@ unidbg 提供了丰富的调试手段。默认的 Unicorn 后端支持控制台�
 ## AndroidEmulator相关函数
 `AndroidEmulator` 是 unidbg 框架中用于模拟 Android 运行环境的核心接口。它作为协调枢纽，负责管理内存、虚拟机、后端引擎等核心组件，是进行 SO 文件模拟执行和逆向分析的入口。
 
-### 🏗️ 创建模拟器：AndroidEmulatorBuilder
+###  创建模拟器：AndroidEmulatorBuilder
 
 在 unidbg 中，`AndroidEmulator` 实例通过构建器 `AndroidEmulatorBuilder` 创建，以灵活配置模拟器的各项参数。
 
@@ -95,7 +98,7 @@ AndroidEmulator emulator = AndroidEmulatorBuilder.for64Bit()
 ```
 
 
-### 🧠 核心功能函数解析
+###  核心功能函数解析
 
 `AndroidEmulator` 提供了一系列方法，用于管理模拟器的内存、虚拟机、库加载和调试。
 
@@ -144,7 +147,7 @@ AndroidEmulator emulator = AndroidEmulatorBuilder.for64Bit()
 *   **`findModule(String moduleName)`**：根据模块名查找已加载的模块。
 *   **`findModuleByAddress(long address)`**：根据地址查找所属模块。
 
-### 🔗 相关组件速查
+###  相关组件速查
 
 | 组件 | 描述 |
 | :--- | :--- |
@@ -155,7 +158,7 @@ AndroidEmulator emulator = AndroidEmulatorBuilder.for64Bit()
 | **`AbstractJni`** | JNI 回调处理器的基类，通过继承并实现相应方法来补全 Java 环境。 |
 | **`Backend`** | CPU 后端抽象接口，所有与 CPU 模拟相关的操作都通过它进行。 |
 
-### 💡 使用建议
+###  使用建议
 *   **架构匹配**：务必根据目标 SO 文件的架构（32/64位）选择对应的构建器方法。
 *   **后端选择**：`Unicorn2` 后端调试功能完善，适合分析；`Dynarmic` 后端速度更快，适合批量执行。
 *   **APK 文件**：建议传入目标 APK 文件以创建 `DalvikVM`，这能自动补全包名、签名等环境信息，减少手动工作量。
@@ -167,7 +170,7 @@ AndroidEmulator emulator = AndroidEmulatorBuilder.for64Bit()
 ## Memory相关函数
 `Memory` 接口是 unidbg 内存管理的核心，它封装了内存分配、读写、映射查询等底层操作，为模拟执行提供了统一的 API。
 
-### 🏗️ 初始化与配置
+###  初始化与配置
 
 在创建模拟器后，通过 `emulator.getMemory()` 获取 `Memory` 实例，并通常需要设置库解析器以支持系统调用。
 
@@ -177,7 +180,7 @@ Memory memory = emulator.getMemory();
 memory.setLibraryResolver(new AndroidResolver(23)); // 支持 Android 6.0 (SDK 23)
 ```
 
-### 📦 内存分配与释放
+###  内存分配与释放
 
 `Memory` 提供了多种分配方式，均返回 `UnidbgPointer` 以便后续操作。
 
@@ -197,7 +200,7 @@ UnidbgPointer ptr = block.getPointer();
 block.free();
 ```
 
-### ✍️ 内存读写
+### 内存读写
 
 通过 `UnidbgPointer` 对象可以方便地读写各种类型的数据。
 
@@ -220,7 +223,7 @@ block.free();
 | **`write_memory(long addr, byte[] data)`** | 写入原始内存字节。 |
 | **`read_typed(long addr, Class<T> type)`** | 以指定类型（如 int, float）读取内存。 |
 
-### 🔗 指针获取与操作
+### 指针获取与操作
 
 `UnidbgPointer` 是操作内存的核心工具，通过 `Memory.pointer(long address)` 获取。
 
@@ -232,7 +235,7 @@ ptr.setInt(4, 0xdeadbeef); // 在偏移 4 处写入 int
 
 `UnidbgPointer` 还支持指针运算，例如 `ptr.add(offset)` 返回新的指针，方便遍历内存。
 
-### 🗺️ 内存映射查询
+###  内存映射查询
 
 可以查询当前模拟器的内存映射情况，用于调试或逆向分析。
 
@@ -245,7 +248,7 @@ ptr.setInt(4, 0xdeadbeef); // 在偏移 4 处写入 int
 
 `MemoryMap` 对象包含 `base`（起始地址）、`size`（大小）和 `prot`（保护标志）等信息。
 
-### 🔧 其他实用功能
+###  其他实用功能
 
 | 方法 | 描述 |
 | :--- | :--- |
@@ -253,7 +256,7 @@ ptr.setInt(4, 0xdeadbeef); // 在偏移 4 处写入 int
 | **`traceRead(long begin, long end)`** | 追踪指定内存范围的读操作。 |
 | **`traceWrite(long begin, long end)`** | 追踪指定内存范围的写操作。 |
 
-### 💡 使用建议
+###  使用建议
 
 - **及时释放**：通过 `malloc` 分配的内存，在使用完毕后应调用 `free()` 释放，避免内存泄漏。
 - **内存对齐**：分配内存时，unidbg 会自动处理对齐，但手动计算偏移时需注意数据类型的大小。
@@ -266,7 +269,7 @@ ptr.setInt(4, 0xdeadbeef); // 在偏移 4 处写入 int
 ## VM相关函数
 `VM`（Dalvik虚拟机）是unidbg中实现JNI环境模拟的核心，它让Native代码（SO库）能够与Java层对象和方法进行交互。其架构主要分为三层：**VM层**（`DalvikVM`/`DalvikVM64`，负责注册JNI函数表）、**对象管理层**（跟踪Java对象的引用和生命周期）和**JNI实现层**（可插拔的`AbstractJni`或`ProxyJni`，提供具体的Java语义）。
 
-### 🏗️ VM的创建与初始化
+###  VM的创建与初始化
 
 `VM`实例通过`AndroidEmulator`创建，而非直接实例化。
 
@@ -285,7 +288,7 @@ VM vm = emulator.createDalvikVM(new File("target.apk"));
 VM vm = emulator.createDalvikVM();
 ```
 
-### 🔌 JNI环境设置与调试
+###  JNI环境设置与调试
 
 创建VM后，需要配置JNI回调处理并可选地开启调试日志。
 
@@ -301,7 +304,7 @@ vm.setJni(new MyJniHandler());
 vm.setVerbose(true); // 开启详细日志
 ```
 
-### 🗂️ 类与对象操作
+###  类与对象操作
 
 VM提供了丰富的API来在模拟环境中操作Java类和对象。
 
@@ -334,7 +337,7 @@ DvmObject<?> activityObj = mainActivityClass.newObject(null);
 int jobjectHash = vm.addLocalObject(activityObj);
 ```
 
-### 📞 方法调用
+###  方法调用
 
 调用SO中的JNI方法主要有两种方式：通过`DvmClass`和通过`Module`。
 
@@ -378,7 +381,7 @@ args.add(vm.addLocalObject(new StringObject(vm, "input"))); // jstring 参数
 Number result = module.callFunction(emulator, 0x12345, args.toArray());
 ```
 
-### 💡 使用建议
+###  使用建议
 
 *   **优先使用`DvmClass.callStaticJniMethod`**：相比手动构造参数调用`Module.callFunction`，这种方式更简洁、不易出错。
 *   **善用`AbstractJni`**：遇到`UnsupportedOperationException`时，说明JNI调用到了`AbstractJni`未实现的方法。此时需要重写对应方法（如`callVoidMethodV`）并补充逻辑，这是“补环境”的核心工作。
@@ -557,7 +560,7 @@ Number ret = clazz.callStaticJniMethod(emulator,
 ## 简介
 unidbg 的 Hook 体系是一个分层级、多框架的架构，核心思路是**从高层往低层选**，优先使用能完成任务的最高层级抽象，避免滥用底层的指令级 Hook 导致性能问题。
 
-### 🏗️ Hook 体系架构：六个抽象层级
+###  Hook 体系架构：六个抽象层级
 
 unidbg 内置了六个 Hook 框架，它们并非并列关系，而是从高到低覆盖了不同的抽象层次：
 
@@ -572,7 +575,7 @@ unidbg 内置了六个 Hook 框架，它们并非并列关系，而是从高到�
 
 此外，`emulator.attach().addBreakPoint()` 提供了基于软件断点的回调机制，适合点对点的精确拦截。
 
-### 🔧 各 Hook 框架详解
+###  各 Hook 框架详解
 
 #### 1. CodeHook（指令级 Hook）
 
@@ -686,7 +689,7 @@ debugger.addFunctionCallListener((emulator, function, args) -> {
 
 专门用于拦截系统属性读取（如 `System.getProperty("ro.build.version.sdk")`），在 `dlsym` 解析符号时把目标函数重定向到 SVC handler，**比 PLT Hook 更早一层**。
 
-### ⚠️ 关键注意事项与最佳实践
+###  关键注意事项与最佳实践
 
 **1. 一个函数只用一个 Hook 框架**
 
@@ -725,11 +728,11 @@ unidbg 默认集成的框架包括 Dobby（Inline Hook）、xHook（GOT Hook）�
 ## HookZz
 HookZz 是 unidbg 中一款功能强大的 Inline Hook 框架，它通过直接修改目标函数的机器码，将执行流重定向到自定义的回调函数，从而实现对 SO 内部任意函数（包括非导出函数）的精细控制。
 
-### ⚙️ 核心原理：指令替换
+###  核心原理：指令替换
 
 HookZz 的工作方式是在目标函数的**头部**备份并替换开头的几条指令，将其改写为一条跳转指令（如 `B` 或 `BL`），从而将 CPU 的执行流导向我们预设的回调函数。由于其设计上的优化，HookZz 甚至能够 Hook 仅包含一条指令的“短函数”。
 
-### 🚀 快速上手：基本使用流程
+###  快速上手：基本使用流程
 
 使用 HookZz 的基本步骤如下：
 
@@ -737,7 +740,7 @@ HookZz 的工作方式是在目标函数的**头部**备份并替换开头的几
 2.  **定位地址**：使用 IDA 等工具找到目标函数在 SO 中的偏移，并计算出其绝对地址（`module.base + offset`）。**注意**：如果目标是 Thumb 指令集（ARM32），地址需要 **+1** 来标记。
 3.  **执行 Hook**：调用 `wrap()` 或 `replace()` 方法进行拦截。
 
-### 🎯 两种 Hook 模式
+###  两种 Hook 模式
 
 HookZz 提供了两种主要的 Hook 模式：
 
@@ -775,7 +778,7 @@ hookZz.replace(module.base + 0x1234, new ReplaceCallback() {
 });
 ```
 
-### 📋 寄存器上下文详解
+###  寄存器上下文详解
 
 HookZz 的回调方法会传入一个 `RegisterContext` 对象，用于读写寄存器，这是实现精细控制的关键。
 
@@ -788,7 +791,7 @@ HookZz 的回调方法会传入一个 `RegisterContext` 对象，用于读写寄
 
 **通用读写**：你也可以通过 `ctx.getLongArg(index)` 或 `ctx.setLongArg(index, value)` 这类更通用的方法来操作参数。在 `postCall` 中，修改 `X0`（ARM64）或 `R0`（ARM32）通常用于改变函数的返回值。
 
-### ⚠️ 高级技巧与注意事项
+###  高级技巧与注意事项
 
 *   **地址修正**：在 ARM32 环境下，如果目标函数使用 Thumb 指令集，`module.base + offset + 1` 的地址修正至关重要。
 *   **启用 B 分支**：在某些情况下，你可能需要调用 `hookZz.enable_arm_arm64_b_branch()` 来确保 HookZz 正确处理 ARM64 的 B 分支指令。
@@ -796,7 +799,7 @@ HookZz 的回调方法会传入一个 `RegisterContext` 对象，用于读写寄
 *   **架构兼容性**：HookZz 在处理 ARM32 的某些指令（如 `BLX`）时可能存在约 5% 的上下文切换失败风险，且其 ARM64 指令覆盖率（约 78%）低于 Dobby（约 92%），在复杂场景下可能需考虑 Dobby。
 *   **性能考量**：Inline Hook 会修改代码，带来额外的性能开销。在高频调用的函数上使用 HookZz 时需留意其对执行速度的影响。
 
-### 💎 总结
+###  总结
 
 HookZz 是 unidbg 中用于拦截和分析 SO 内部函数的**核心工具**。它的 `wrap` 模式适合**观察**，`replace` 模式适合**干预**。通过灵活运用其寄存器上下文，你可以像操作本地变量一样读写模拟 CPU 的寄存器和内存，从而深入洞察和重塑 Native 代码的执行逻辑。
 
@@ -807,13 +810,13 @@ HookZz 是 unidbg 中用于拦截和分析 SO 内部函数的**核心工具**。
 ## Dobby
 `Dobby` 是 unidbg 中另一款与 `HookZz` 齐名的 Inline Hook 框架。如果说 `HookZz` 以精巧著称，那么 `Dobby` 则以其**更广泛的兼容性**和**对 ARM64 架构更优的支持**见长。它在 unidbg 中常被用于处理 `HookZz` 难以驾驭的复杂场景，尤其是在 64 位环境中。
 
-### ⚙️ 核心原理：函数头重写与执行流重定向
+###  核心原理：函数头重写与执行流重定向
 
 与 `HookZz` 类似，`Dobby` 也是一种 Inline Hook，其核心原理是**直接重写目标函数头部的机器码**，将 CPU 的执行流重定向到用户自定义的回调函数。
 
 它通过在目标函数开头写入一条跳转指令（如 `B` 或 `BL`），将执行权交给 `Dobby` 的代理（trampoline）代码，进而跳转到你的回调。当 `Dobby` 完成 Hook 后，它会提供一个指向原始函数（已处理过指令重定位）的指针，以便在需要时还能调用原函数逻辑。
 
-### 🚀 在 unidbg 中的使用
+###  在 unidbg 中的使用
 
 在 unidbg 中使用 `Dobby` 的流程与 `HookZz` 相似，但 API 略有不同。
 
@@ -853,7 +856,7 @@ dobby.replace(openSymbol, new ReplaceCallback() {
 *   **`HookStatus.LR(emulator, returnValue)`**：设置函数返回值（放在返回寄存器中），并**直接返回到调用者**，完全跳过原函数逻辑。用于强制返回的场景。
 *   **`HookStatus.RET(emulator, originFunction)`**：跳转到 `originFunction`（原始函数）继续执行。用于观察或修改参数后放行的场景。
 
-### ⚖️ 与 HookZz 的深度对比
+###  与 HookZz 的深度对比
 
 虽然两者都是 Inline Hook，但在 unidbg 的模拟环境中，它们的表现有显著差异，这是技术选型的关键。
 
@@ -868,14 +871,14 @@ dobby.replace(openSymbol, new ReplaceCallback() {
 
 **核心结论**：对于 **64位 (ARM64)** 的 SO，**优先选择 Dobby**，其更高的指令覆盖率和自动重定位能避免许多难以排查的崩溃问题。对于 **32位 (ARM32)** 的 SO，`HookZz` 依然是可靠的选择，但若遇到稳定性问题，应果断切换到 `Dobby` 测试。
 
-### ⚠️ 注意事项与最佳实践
+###  注意事项与最佳实践
 
 1.  **地址修正（ARM32）**：与 `HookZz` 相同，如果目标是 Thumb 指令集，传入的地址需要 **`+1`** 来标记 Thumb 模式。
 2.  **Hook 时机**：`Dobby` 需要在目标函数被调用**之前**完成 Hook 的注册。通常在 `loadLibrary` 之后、调用目标函数之前进行。
 3.  **避免混用**：**绝对不要**用 `Dobby` 和 `HookZz` 同时 Hook 同一个函数，这会导致指令流混乱和不可预知的行为。
 4.  **性能考量**：Inline Hook 会带来额外的性能开销，在高频调用或对性能敏感的路径上使用时需谨慎评估。
 
-### 💎 总结
+###  总结
 
 `Dobby` 和 `HookZz` 是 unidbg 中用于精细控制 SO 内部逻辑的两把利刃。`HookZz` 在 ARM32 场景下有其独特的价值，而 **`Dobby` 则是处理 ARM64 复杂 SO 的更稳健、更强大的工具**。当你在 64 位环境中进行 Hook 并遇到 `HookZz` 无法解决的问题时，切换到 `Dobby` 往往是破局的关键。
 
@@ -885,7 +888,7 @@ dobby.replace(openSymbol, new ReplaceCallback() {
 ## xHook
 xHook 是 unidbg 中用于**库函数导入拦截**的核心框架。与 HookZz、Dobby 直接改写函数头不同，xHook 的工作层次更高，它修改的是 ELF 文件的**GOT/PLT 表**，从而拦截**调用方**对外部符号的引用。
 
-### ⚙️ 核心原理：修改“引用”而非“函数”
+###  核心原理：修改“引用”而非“函数”
 
 理解 xHook 的关键在于：**它拦截的是“谁在调用”，而不是“谁被调用”**。
 
@@ -895,7 +898,7 @@ xHook 是 unidbg 中用于**库函数导入拦截**的核心框架。与 HookZz�
 - **只影响当前模块的调用**：xHook 在注册时可以指定模块名，只会修改目标模块的 GOT/PLT 表，其他模块调用同一函数不受影响。
 - **与 Inline Hook 正交**：xHook 修改的是“调用方”的引用表，HookZz/Dobby 修改的是“被调用方”的函数头。两者在原理上可以共存，但**对同一函数同时使用会导致不可预测的行为**。
 
-### 🚀 在 unidbg 中的使用
+###  在 unidbg 中的使用
 
 #### 基本流程
 
@@ -946,7 +949,7 @@ xHook.refresh(); // 立即生效
 DalvikModule dm = vm.loadLibrary(new File("libtarget.so"), true);
 ```
 
-### ⚖️ 与 HookZz / Dobby 的核心区别
+###  与 HookZz / Dobby 的核心区别
 
 | 维度 | **xHook** | **HookZz / Dobby** |
 | :--- | :--- | :--- |
@@ -960,7 +963,7 @@ DalvikModule dm = vm.loadLibrary(new File("libtarget.so"), true);
 
 **选型原则**：拦截 SO 对外部库函数的调用 → 用 xHook；拦截 SO 内部自有函数 → 用 HookZz/Dobby。
 
-### ⚠️ 注意事项与常见陷阱
+###  注意事项与常见陷阱
 
 **1. 忘记调用 `refresh()`**
 
@@ -994,7 +997,7 @@ xHook 只能拦截通过 PLT/GOT 的**标准库函数调用**。如果 SO 中使
 
 某些函数（如较新 Bionic 中的 `__system_property_get`）可能不经过 PLT 调用，而是直接读取共享内存，xHook 对此无能为力。
 
-### 💎 总结
+###  总结
 
 xHook 是 unidbg 中**补环境**和**拦截库函数调用**的首选工具。它的核心价值在于：**在调用方一侧完成拦截**，信息丰富（能拿到 C 函数参数），侵入性低（不需要修改被调用函数的代码），且只影响注册的模块。使用时记住三个关键点：**在目标调用前注册、必须 refresh、不要与 Inline Hook 混用同一函数**。
 
@@ -1004,7 +1007,7 @@ xHook 是 unidbg 中**补环境**和**拦截库函数调用**的首选工具。�
 ## CodeHook
 `CodeHook` 是 unidbg 中**最底层、最强大，也最需要谨慎使用**的 Hook 机制。它是唯一能做到**指令粒度**拦截的钩子，但代价是巨大的性能开销。
 
-### ⚙️ 核心原理：逐指令回调
+###  核心原理：逐指令回调
 
 `CodeHook` 直接基于 Unicorn/Unicorn2 后端的 `hook_add_new` 实现。其本质是一个**逐指令回调钩子**——引擎在执行每一条 ARM/ARM64 指令**之前**，都会回调一次 Java 层的 `hook()` 方法。
 
@@ -1021,7 +1024,7 @@ emulator.getBackend().hook_add_new(new CodeHook() {
 
 这意味着，如果监控范围包含 N 条指令，回调就会被触发 N 次。对于正常的 SO，一次函数调用可能产生几百到几万条 Trace，原版流程尚可承受；但在 OLLVM 或 VMP 保护下，函数的执行路径会急剧膨胀——VMP 把每条原始指令翻译成数十条 VM Handler 指令逐条解释执行，回调次数可达上亿次。
 
-### 🚀 基本用法
+###  基本用法
 
 `CodeHook` 最典型的用途是**在特定指令处修改程序执行流**。以下示例在 `module.base + 0xABE` 处插入 Hook，跳过当前指令：
 
@@ -1039,7 +1042,7 @@ emulator.getBackend().hook_add_new(new CodeHook() {
 
 > **注意**：`+4` 跳过当前 4 字节 ARM 指令，`+1` 标记 Thumb 指令集（地址最低位为 1 表示 Thumb 模式）。如果目标平台是 ARM64，地址始终 4 字节对齐，不需要 `+1`。
 
-### 🔍 进阶：读取寄存器与内存
+###  进阶：读取寄存器与内存
 
 `CodeHook` 的回调中可以通过 `backend.reg_read()` 读取任意寄存器，进行指令级的现场观察：
 
@@ -1054,7 +1057,7 @@ emulator.getBackend().hook_add_new(new CodeHook() {
 ```
 
 
-### 🆚 CodeHook 与 Trace：本质相同，用途不同
+###  CodeHook 与 Trace：本质相同，用途不同
 
 `CodeHook` 与 unidbg 的 `Trace` 功能存在**本质上的从属关系**：
 
@@ -1063,7 +1066,7 @@ emulator.getBackend().hook_add_new(new CodeHook() {
 
 **选型原则**：监控整个函数的执行轨迹 → **不要用裸 CodeHook，用 Trace**。Trace 本身是 CodeHook 封装，性能更好、代码更简洁。只有在需要在**特定单条指令**上做精确干预（如修改 PC、读取特定寄存器）时，才使用裸 CodeHook。
 
-### ⚠️ 性能陷阱与使用纪律
+###  性能陷阱与使用纪律
 
 `CodeHook` 的性能开销是所有 Hook 框架中最大的，使用时必须严格遵守以下纪律：
 
@@ -1087,7 +1090,7 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 
 高层 Hook 全都不适用时，才考虑 CodeHook。
 
-### 📊 选型决策速查
+###  选型决策速查
 
 | 我想做什么 | 推荐框架 | 为什么 |
 | :--- | :--- | :--- |
@@ -1098,11 +1101,11 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 | 拦截 SO 对 libc 函数的调用 | xHook | PLT Hook，粒度就是库函数 |
 
 
-### 💡 性能优化方向
+###  性能优化方向
 
 如果确实需要在 OLLVM/VMP 场景下使用 CodeHook 进行指令级分析，社区已有优化方案。核心思路是**对反汇编结果做 L1/L2 两级缓存**：由于 OLLVM/VMP 的指令膨胀效果，大量重复指令的机器码是相同的，如果每条指令都调用一次 Capstone 的 `disassemble()`，开销非常可观。使用地址取模的数组作为 L1 缓存，可以省去 HashMap 的查找开销，实测在 OLLVM+VMP 场景下可获得**一百多倍**的速度提升。
 
-### 💎 总结
+###  总结
 
 `CodeHook` 是 unidbg 中**精度最高、代价最大**的 Hook 机制。它的定位非常明确：**在单条指令上做精确干预**。使用时牢记三条铁律：**范围要窄、回调要短、绝不能调 Java**。如果需求是监控函数级别的执行轨迹，请直接用 Trace，而不是裸 CodeHook。``
 
@@ -1115,7 +1118,7 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 # Console Debugger
 `Console Debugger` 是 unidbg 中最直接、最灵活的交互式调试工具。它允许你在模拟执行过程中暂停程序，通过命令行与模拟器实时交互，从而像使用 GDB 一样，对 ARM 代码进行精细的观察和控制。
 
-### 🏗️ 核心架构：如何附着与控制
+###  核心架构：如何附着与控制
 
 `Console Debugger` 的起点是 `emulator.attach()` 方法。
 
@@ -1123,7 +1126,7 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 *   **调试器类型**：`DebuggerType.CONSOLE` 是默认的交互式控制台调试器。此外还有 `GDB_SERVER`（用于连接 GDB 客户端）和 `ANDROID_SERVER_V7`（用于 IDA 远程调试）。
 *   **断点管理**：断点信息存储在 `breakMap` 中，支持**地址断点**、**符号断点**（通过模块和符号名）、**模块偏移断点**以及**临时断点**（命中后自动删除）。你还可以为断点注册 `BreakPointCallback` 回调，当命中时如果回调返回 `true`，调试器将不会进入交互模式，从而实现自动化处理。
 
-### 📋 核心命令速查
+###  核心命令速查
 
 调试器提供了一套丰富的命令集，按功能分类如下。
 
@@ -1165,7 +1168,7 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 
 > **地址规则**：使用 `b 0x<addr>` 时，如果地址小于 `Memory.MMAP_BASE`（0x12000000），它会被视为相对于当前模块的偏移量。
 
-### 🔍 核心功能详解
+###  核心功能详解
 
 #### 1. 断点与执行控制
 
@@ -1187,7 +1190,7 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 
 `p` 命令允许你在运行时直接修改指令，实现“热补丁”。它使用 Keystone 引擎将你输入的汇编指令转换为机器码，并写入当前 PC 地址，同时会验证新指令与原指令大小一致，防止代码损坏。
 
-### 📊 平台差异：ARM32 vs ARM64
+###  平台差异：ARM32 vs ARM64
 
 调试器的命令会根据架构有所不同，主要区别在于寄存器命名和部分命令的可用性。
 
@@ -1199,7 +1202,7 @@ JNI 回调在每个指令 hook 上触发会导致**数十倍的性能损失**，
 | **写入大小** | 字节、短整型、整型 | 字节、短整型、整型、**长整型** |
 | **Thumb 支持** | **支持**（地址最低位为 1 表示 Thumb） | 不适用（始终为 A64） |
 
-### 💡 使用建议与注意事项
+###  使用建议与注意事项
 
 *   **按需使用**：`Console Debugger` 适合**交互式探索**和**精确定位问题**。对于大规模的自动化追踪，建议使用 `traceCode` 等编程接口，它们性能更好且易于集成到脚本中。
 *   **注意性能**：单步执行（`s`）和按助记符执行（`s <mnemonic>`）会严重拖慢执行速度，应仅在你需要精确观察执行路径时使用。
@@ -1223,7 +1226,7 @@ emulator.getUnwinder().unwind();
 # 监控内存读写
 在 unidbg 中监控内存读写，主要有**三种递进的方法**：高层的 `traceRead`/`traceWrite` API、底层的 `ReadHook`/`WriteHook` 接口，以及硬件级的 `Watchpoint`。它们的精度、性能开销和适用场景各不相同。
 
-### 🚀 方法一：traceRead / traceWrite（最便捷）
+###  方法一：traceRead / traceWrite（最便捷）
 
 这是 unidbg 提供的最直接的内存监控方式，适合快速定位“谁读/写了这块内存”。
 
@@ -1299,7 +1302,7 @@ emulator.getMemory().addHookListener(memoryHook);
 
 **适用场景**：需要在监控的同时修改寄存器或内存值、或根据 PC/LR 条件过滤的复杂场景。
 
-### 🎯 方法三：Watchpoint（硬件级，最精准）
+###  方法三：Watchpoint（硬件级，最精准）
 
 Watchpoint（观察点）利用 ARM 架构的**调试寄存器（WRPs）** 来监控内存访问，**不修改任何代码，性能开销极低**，且能精确到**字节级**。
 
@@ -1322,7 +1325,7 @@ emulator.getBackend().addWatchpoint(0x12359000L, 4,
 
 **适用场景**：需要对特定内存地址进行**长期、低开销**的监控，且使用 Apple Silicon Mac 进行开发时。
 
-### 🖥️ 方法四：控制台调试器命令（交互式）
+###  方法四：控制台调试器命令（交互式）
 
 在 `Console Debugger` 交互模式下，可以直接使用以下命令进行内存监控：
 
@@ -1333,7 +1336,7 @@ emulator.getBackend().addWatchpoint(0x12359000L, 4,
 
 这些命令适合在分析过程中**临时、快速地**查看某段内存的访问情况。
 
-### 📊 三种方式对比与选型
+###  三种方式对比与选型
 
 | 维度 | **traceRead/traceWrite** | **ReadHook/WriteHook** | **Watchpoint** |
 | :--- | :--- | :--- | :--- |
@@ -1344,7 +1347,7 @@ emulator.getBackend().addWatchpoint(0x12359000L, 4,
 | **可修改访问行为** | 否 | **是**（可在 Hook 中修改） | 否 |
 | **适用场景** | 快速定位内存访问 | 需要过滤、修改、读取寄存器 | Apple Silicon 低开销监控 |
 
-### ⚠️ 关键注意事项
+###  关键注意事项
 
 1. **后端限制**：`traceRead`/`traceWrite` 和 `ReadHook`/`WriteHook` **仅在 Unicorn/Unicorn2 后端上可用**。Dynarmic 的 JIT 执行方式无法暴露每条 load/store 的事件回调。
 2. **范围必须圈定**：**绝对不要全量开启 `traceRead()`**。全量追踪会把堆栈上所有局部变量访问都打出来，产生海量日志，性能也会严重下降。
@@ -1361,7 +1364,7 @@ emulator.getBackend().addWatchpoint(0x12359000L, 4,
 # trace
 `trace` 是 unidbg 的核心能力，它让你能“看见”SO 内部究竟发生了什么。与 Frida 等真机 Hook 工具相比，unidbg 的 trace 完全运行在虚拟环境内，**零干扰、更底层、且完全可控**。unidbg 的 trace 体系分为**指令级、内存级、函数级**三个层次，粒度从细到粗，选择哪个层次取决于你想观察的“分辨率”。
 
-### 🏗️ Trace 的三个层次
+###  Trace 的三个层次
 
 #### 指令级 Trace：最底层的“逐帧播放”
 
@@ -1427,7 +1430,7 @@ debugger.traceFunctionCall(module, new FunctionCallListener() {
 ```
 `traceFunctionCall` 是 unidbg 0.9.6 后新增的功能，通过监听 `BL`/`BLR` 指令来追踪函数调用关系。它还能**持久化日志**，将追踪结果写入文件便于后续分析。
 
-### 📊 三个层次对比与选型
+###  三个层次对比与选型
 
 | 层次 | 粒度 | 输出量级（100ms encrypt） | 适用场景 |
 |:---|:---|:---|:---|
@@ -1437,7 +1440,7 @@ debugger.traceFunctionCall(module, new FunctionCallListener() {
 
 **选型原则**：从粗到细。先用**函数级** trace 定位到关键函数，再用**内存级** trace 追踪数据流，最后用**指令级** trace 精读算法细节。
 
-### ⚡ 性能优化：魔改 trace 的 L1/L2 缓存
+###  性能优化：魔改 trace 的 L1/L2 缓存
 
 unidbg 原版 trace 的性能瓶颈在于**每条指令都要调用一次 Capstone 反汇编**。对于 OLLVM/VMP 保护，指令膨胀会让这个问题急剧恶化——VMP 把每条原始指令翻译成数十条 VM Handler 指令，trace 次数可达**上亿级别**。
 
@@ -1447,7 +1450,7 @@ unidbg 原版 trace 的性能瓶颈在于**每条指令都要调用一次 Capsto
 
 实测在 OLLVM+VMP 场景下，速度提升可达**一百多倍**——需要几小时的 trace 可以压缩到几分钟。
 
-### 🔍 如何分析 Trace 数据
+### 如何分析 Trace 数据
 
 **1. 与 IDA CFG 交叉对照**
 
@@ -1461,13 +1464,13 @@ IDA 的控制流图（CFG）是**所有可能的路径**，而 trace 是**本次
 
 社区有 **UnidbgTraceViewer** 等工具，支持**值流反向追踪**（追踪寄存器值的来源）、**前向污点分析**（追踪数据传播路径）和**内存写入对比**等高级分析功能。
 
-### ⚠️ 注意事项
+###  注意事项
 
 - **后端限制**：**所有 Trace 功能都仅在 Unicorn/Unicorn2 后端可用**。Dynarmic 的 JIT 执行方式无法暴露每条指令/内存访问的事件回调。
 - **圈定范围**：**全量 `traceCode()` 或 `traceRead()` 会产生海量日志**，性能也会严重下降。务必精确圈定地址范围。
 - **输出重定向**：当日志量较大时，使用 `setRedirect()` 将输出写入文件，避免控制台被淹没。
 
-### 💎 总结
+###  总结
 
 unidbg 的 trace 体系是**从“黑盒”到“白盒”的桥梁**。**函数级**让你看到宏观调用关系，**内存级**让你追踪数据流动，**指令级**让你精读每一行汇编。选对层次、圈好范围、善用分析工具，就能从百万行 trace 中高效捞出关键信息。
 

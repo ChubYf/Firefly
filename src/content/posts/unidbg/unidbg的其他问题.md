@@ -3,12 +3,12 @@ title: unidbg的其他问题
 published: 2026-10-19
 description: unidbg的其他问题
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---
 
-
+转载自：
 
 [unidbg环境冲突](https://www.yuque.com/docs/share/73ee15f5-6ec4-4f68-be14-a05af2568ab5?#%20%E3%80%8A%E7%8E%AF%E5%A2%83%E5%86%B2%E7%AA%81%E3%80%8B  )
 [unidbg函数的副作用](https://www.yuque.com/docs/share/64ff2989-5bdb-4c27-abd9-8c741e0f3acc?#%20%E3%80%8A%E5%87%BD%E6%95%B0%E7%9A%84%E5%89%AF%E4%BD%9C%E7%94%A8%E3%80%8B  )

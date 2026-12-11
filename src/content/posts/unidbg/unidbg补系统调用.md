@@ -3,7 +3,7 @@ title: unidbg补系统调用
 published: 2026-10-06
 description: unidbg补系统调用
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---

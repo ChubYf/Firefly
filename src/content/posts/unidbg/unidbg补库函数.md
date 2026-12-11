@@ -3,7 +3,7 @@ title: unidbg补库函数
 published: 2026-10-10
 description: unidbg补库函数
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---

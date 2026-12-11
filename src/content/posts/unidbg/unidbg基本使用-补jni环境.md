@@ -3,11 +3,12 @@ title: unidbg基本使用-补jni环境
 published: 2026-10-01
 description: unidbg基本使用-补jni环境
 image: ./cover.jpg
-tags: [逆向]
+tags: [unidbg]
 category: unidbg
 draft: false
 ---
 
+转载自：
 [unidbg基本使用一](https://www.yuque.com/lilac-2hqvv/xdwlsg/gmbn45b5n6g59kks?#%20%E3%80%8AUnidbg%20%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8%EF%BC%88%E4%B8%80%EF%BC%89%E3%80%8B  ) 
 [unidbg基本使用二](https://www.yuque.com/docs/share/6f14c2e7-558c-4f4e-8c59-771c4073b51e?#%20%E3%80%8AUnidbg%20%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8%EF%BC%88%E4%BA%8C%EF%BC%89%E3%80%8B) 
 [unidbg基本使用三](https://www.yuque.com/lilac-2hqvv/xdwlsg/bmf8lm68ffvhrfu0?#%20%E3%80%8AUnidbg%20%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8%EF%BC%88%E4%B8%89%EF%BC%89%E3%80%8B  ) 
@@ -27,14 +28,14 @@ draft: false
 ## 创建类和实例化
 在 unidbg 中，创建类和实例化对象是补全 JNI 环境的基础操作，核心通过 `VM`（Dalvik 虚拟机）的 `resolveClass()` 和 `newObject()` 方法完成。
 
-### 🧱 核心概念：DvmClass 与 DvmObject
+###  核心概念：DvmClass 与 DvmObject
 
 在深入代码之前，需要理解 unidbg 中代表 Java 类和对象的两个核心类型：
 
 *   **`DvmClass`**：代表一个 Java 类在虚拟环境中的“代言人”。它相当于 Java 的 `Class` 对象，可以用来调用静态方法、获取方法 ID 等。
 *   **`DvmObject`**：代表一个 Java 对象在虚拟环境中的“壳”或句柄。当 SO 层持有 Java 对象引用时，这个引用在 unidbg 内部就表现为 `DvmObject`。它封装了对象的实际值，并提供了 `getValue()` 和 `setValue()` 来读写。
 
-### 🏗️ 创建类：`vm.resolveClass()`
+###  创建类：`vm.resolveClass()`
 
 `resolveClass()` 方法让 unidbg 的虚拟机查找并加载指定的 Java 类。它返回一个 `DvmClass` 对象，后续的静态方法调用和实例创建都基于它进行。
 
@@ -45,13 +46,14 @@ DvmClass securityClass = vm.resolveClass("com/example/SecurityUtils");
 ```
 
 **带父类的解析**：`resolveClass` 还支持传入第二个参数来指定父类，这在模拟 Android Framework 类的继承链时非常有用。
+
 ```java
 DvmClass cContext = vm.resolveClass("android/content/Context");
 DvmClass cContextWrapper = vm.resolveClass("android/content/ContextWrapper", cContext);
 DvmClass cApplication = vm.resolveClass("android/app/Application", cContextWrapper);
 ```
 
-### 🎯 实例化对象：`DvmClass.newObject()`
+### 实例化对象：`DvmClass.newObject()`
 
 在获取 `DvmClass` 后，调用其 `newObject()` 方法即可创建该类的实例，返回一个 `DvmObject`。
 
@@ -68,7 +70,7 @@ DvmObject<?> activityObj = vm.resolveClass("com/dta/lesson2/MainActivity").newOb
 DvmObject<?> userInfo = vm.resolveClass("com/example/UserInfo").newObject("PREMIUM");
 ```
 
-### 📦 对象引用管理：`vm.addLocalObject()`
+###  对象引用管理：`vm.addLocalObject()`
 
 创建 `DvmObject` 后，如果需要将其作为 `jobject` 传递给 SO 中的 JNI 函数，**必须**先通过 `vm.addLocalObject()` 将其注册到虚拟机的本地引用表中。该方法返回一个 **int 型的 hash 值**，这个 hash 值就是 SO 层看到的 `jobject` 引用。
 
@@ -83,7 +85,7 @@ args.add(vm.getJNIEnv());
 args.add(jobjectRef); // jobject 参数
 ```
 
-### 🔄 代理对象：`ProxyDvmObject.createObject()`
+###  代理对象：`ProxyDvmObject.createObject()`
 
 对于 **JDK 标准库中的类**（如 `HashMap`、`JSONObject`、`ArrayList` 等），unidbg 提供了 `ProxyDvmObject.createObject()` 方法来快速封装一个真实的 Java 对象，而无需手动去 `resolveClass` 和 `newObject`。它会自动判断类型并做相应转换。
 
@@ -96,7 +98,7 @@ DvmObject<?> mapObject = ProxyDvmObject.createObject(vm, realMap);
 vm.addLocalObject(mapObject);
 ```
 
-### 🔗 JNI 回调中的对象创建
+###  JNI 回调中的对象创建
 
 当 SO 通过 JNI 回调要求创建 Java 对象时（如调用 `NewObject`），unidbg 会触发 `AbstractJni` 中的 `newObject` 回调。如果默认实现不满足需求，你需要重写该回调来返回正确的 `DvmObject`。例如，当 SO 请求创建 `ContextImpl` 时：
 ```java
@@ -109,7 +111,7 @@ public DvmObject<?> newObject(BaseVM vm, DvmClass dvmClass, String signature, Va
 }
 ```
 
-### ⚠️ 继承链预解析（高级技巧）
+### 继承链预解析（高级技巧）
 
 某些加固或混淆方案（如抖音的 `libmetasec_ml.so`）不会在 SO 内部初始化，而是**依赖 Java 层的类继承关系**来决定执行分支。此时需要在 `loadLibrary` **之前**，通过嵌套的 `resolveClass` 在 unidbg 的类表中预先建立继承链。
 
@@ -121,7 +123,7 @@ vm.resolveClass("com/bytedance/mobsec/metasec/ml/MS",
 ```
 如果缺少这一步，SO 内部的 `FindClass` 或 `IsInstanceOf` 调用会失败，导致在业务调用时出现难以排查的错误。
 
-### 💡 注意事项
+### 注意事项
 
 *   **类名分隔符**：`resolveClass` 的参数**必须使用 `/`**，而不是 Java 源码中的 `.`。
 *   **继承链的静默丢弃**：一个类一旦在类表中登记，后续再调用 `resolveClass` 为它补充父类或接口时，**第二次传入的参数会被静默丢弃**，不会有任何日志提示。因此，继承链的 `resolveClass` 调用必须一次写对、顺序正确。
@@ -136,7 +138,7 @@ vm.resolveClass("com/bytedance/mobsec/metasec/ml/MS",
 ## 静态和非静态方法的调用
 在 unidbg 中，静态方法与实例方法的调用，核心区别在于**调用对象**和**传递的 JNI 引用类型**。静态方法通过 `DvmClass` 调用，传递的是 `jclass` 引用；实例方法通过 `DvmObject` 调用，传递的是 `jobject` 引用。
 
-### 📞 静态方法调用：`DvmClass.callStaticJniMethod*`
+###  静态方法调用：`DvmClass.callStaticJniMethod*`
 
 静态方法属于类本身，因此调用入口是 `DvmClass` 对象。
 
@@ -167,7 +169,7 @@ StringObject result = signManager.callStaticJniMethodObject(
 System.out.println("签名结果: " + result.getValue());
 ```
 
-### 📞 实例方法调用：`DvmObject.callJniMethod*`
+###  实例方法调用：`DvmObject.callJniMethod*`
 
 实例方法属于具体的对象，因此必须先创建或获取一个 `DvmObject` 实例，再通过该实例调用。
 
@@ -187,7 +189,7 @@ DvmObject<?> result = instance.callJniMethodObject(emulator, method, "hello");
 System.out.println("MD5: " + result.getValue());
 ```
 
-### 🔑 核心差异：JNI 引用类型
+###  核心差异：JNI 引用类型
 
 理解静态与实例方法调用的关键，在于 JNI 函数第二个参数的不同。这是手动构造参数调用 `Module.callFunction` 时必须注意的。
 
@@ -200,7 +202,7 @@ System.out.println("MD5: " + result.getValue());
 - **静态方法**：第二个参数应传入 `dvmClass.hashCode()`。
 - **实例方法**：第二个参数应传入 `vm.addLocalObject(dvmObject)` 返回的 hash 值。
 
-### 📝 方法签名格式（Smali）
+###  方法签名格式（Smali）
 
 无论是静态还是实例方法，`method` 参数都必须使用 **Smali 语法**，格式为 `方法名(参数类型列表)返回类型`。
 
@@ -216,7 +218,7 @@ System.out.println("MD5: " + result.getValue());
 **示例**：`getSign(String, String, String)` 返回 `String`，对应签名为：
 `"getSign(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"`
 
-### 💡 关键注意事项
+### 关键注意事项
 
 *   **参数自动包装**：新版 unidbg 在调用 `callStaticJniMethod*` / `callJniMethod*` 时，对基本类型和常见对象类型（如 `String`, `byte[]`）已能自动包装，无需手动构造 `StringObject` 或 `ByteArray`。
 *   **实例方法需先有对象**：调用实例方法前，必须通过 `newObject` 创建对象，或从已有对象（如 `JNI_OnLoad` 中回调传入的 `Context`）获取 `DvmObject`。
@@ -384,7 +386,7 @@ module.callFunction(emulator, functionAddress, jsonObj);
 ### JDK非标准库对象
 对于非 JDK 标准库对象（如 Android Framework 组件 `Context`、`SharedPreference`，或样本中自定义的类），处理的核心方法是 **`vm.resolveClass(className).newObject(value)`**。这与上轮讨论的 `ProxyDvmObject` 不同——`ProxyDvmObject` 适用于能在 JVM 中实际运行的 JDK 对象，而非 JDK 标准库对象在 Unidbg 中只是一个“占位符”，Unidbg 并不真正执行其内部逻辑。
 
-#### 🎯 核心方法：`resolveClass` + `newObject`
+####  核心方法：`resolveClass` + `newObject`
 
 ```java
 // 1. 解析类名（注意：类名使用 "/" 分隔，而非 "."）
@@ -397,7 +399,7 @@ DvmObject<?> dvmObject = dvmClass.newObject(null);
 
 这一过程是 **"报错驱动"** 的：当 Native 代码调用 `FindClass("com/example/MyClass")` 时，Unidbg 会查找已注册的类；如果找不到，就会抛出 `NoClassDefFoundError`。你需要根据报错信息，在 Java 层预先 `resolveClass` 对应的类。
 
-#### 🔗 处理类继承关系（关键）
+####  处理类继承关系（关键）
 
 当 Native 代码执行 `IsInstanceOf` 或需要访问父类方法时，必须让 Unidbg 知道类的继承链。这通过 `resolveClass` 的**嵌套调用**实现：
 
@@ -425,7 +427,7 @@ vm.resolveClass("com/bytedance/mobsec/metasec/ml/MS",
 
 
 
-### 🎯 返回值类型与方法选择
+### 返回值类型与方法选择
 
 unidbg 为不同的返回类型提供了专门的调用方法，你需要根据方法签名（Smali 语法）中的返回值类型来选择。
 
@@ -440,7 +442,7 @@ unidbg 为不同的返回类型提供了专门的调用方法，你需要根据�
 
 对于实例方法，只需将 `callStaticJniMethod*` 替换为对应的 `callJniMethod*` 即可。
 
-### 🛠️ 各类返回值的处理详解
+### 各类返回值的处理详解
 
 #### 基本类型 (int, long, boolean 等)
 
@@ -516,7 +518,7 @@ if (emulator.is64Bit()) {
 }
 ```
 
-### 🚨 特殊场景与问题排查
+###  特殊场景与问题排查
 
 #### 返回值 null 或错误（初始化问题）
 
@@ -545,7 +547,7 @@ emulator.attach().addBreakPoint(module.base + returnAddress, new BreakPointCallb
 });
 ```
 
-### 💡 最佳实践
+### 最佳实践
 
 *   **方法选择**：**根据签名选方法**，不要试图用 `Object` 方法去接收基本类型返回值。
 *   **对象提取**：**始终使用 `.getValue()`** 来提取 `DvmObject` 底层的真实值。
@@ -593,14 +595,14 @@ public DvmClass createClass(BaseVM vm, String className, DvmClass superClass, Dv
 - 将传入的类名中的 `.` 替换为 `/`
 - 使用 `Objects.hash(className)` 计算哈希值，在 `classMap`（一个 `Map<Integer, DvmClass>`）中查找是否已经解析过该类。**缓存机制避免了重复创建相同类的 `DvmClass` 对象**。
 - 如果传入了 `interfaceClasses` 且长度大于 0，则**第一个元素被视为父类**（`superClass`）。
-    
+  
 - 剩余的接口元素通过 `Arrays.copyOfRange` 截取，形成新的接口数组。
 
 当缓存未命中时，按以下优先级创建 `DvmClass`：
 1. **优先使用 `dvmClassFactory`**：如果外部设置了工厂（例如 `ProxyClassFactory`），则委托工厂创建。这允许 unidbg 在集成 APK 或进行 JNI 转发时，用 `ProxyClass` 替代默认的 `DvmClass`，从而支持更复杂的类行为模拟。
-    
+   
 2. **回退到默认实现**：工厂未设置或返回 `null` 时，调用 `this.createClass(...)` 创建标准的 `DvmClass`。this.createClass()直接new了一个DvmClass对象
-    
+   
 3. **存入缓存**：创建后的 `DvmClass` 以哈希值为键放入 `classMap`，后续相同类名的请求将直接命中缓存。
 
 每次 `resolveClass` 返回前，都会调用 `addGlobalObject(dvmClass)`，**将 `DvmClass` 对象注册为 VM 的全局对象**，返回其哈希值。这样做是为了确保该 `DvmClass` 在后续 JNI 调用中拥有稳定的引用标识，避免被垃圾回收或重复创建
@@ -1029,7 +1031,7 @@ public class MainActivity extends AbstractJni {
 
 
 
-### 📝 Log4j2：框架内部日志的配置中心
+### Log4j2：框架内部日志的配置中心
 
 unidbg 使用 **Log4j2** 作为其底层日志框架，核心配置文件是 `log4j.properties`（或 `log4j2.xml`），通常位于 `src/test/resources/` 目录下。这个文件决定了 unidbg 框架自身（如系统调用、内存管理、库加载等模块）的日志级别和输出目的地。
 
@@ -1039,7 +1041,7 @@ unidbg 使用 **Log4j2** 作为其底层日志框架，核心配置文件是 `lo
 *   **追踪系统调用**：有资料提到，通过该配置文件可以对 `open`、`syscall` 这类系统调用进行追踪。
 *   **重定向框架日志**：配置 Appender，将框架日志输出到文件、控制台或其他目的地，实现与业务日志的分离。
 
-### 🔊 `vm.setVerbose()`：JNI 调用日志的总开关
+###  `vm.setVerbose()`：JNI 调用日志的总开关
 
 这是日常分析中最常用的日志开关，**专门控制 JNI 调用和系统调用的打印**。
 
@@ -1057,7 +1059,7 @@ vm.setVerbose(true); // 开启详细日志，打印每一次 JNI 调用和系统
 *   **调试阶段**：**务必开启** `setVerbose(true)`，它能清晰展示 SO 与外界的交互，帮助你快速定位缺失的环境实现。
 *   **生产/性能测试阶段**：**强烈建议关闭**。因为高频 JNI 调用会产生海量日志，性能开销巨大，可能使执行速度下降 **10-100 倍**。
 
-### 📊 日志输出的类别与性能影响
+###  日志输出的类别与性能影响
 
 当 `debug` 模式或详细日志开启时，unidbg 会输出不同类别的日志，其性能影响差异显著：
 
@@ -1070,7 +1072,7 @@ vm.setVerbose(true); // 开启详细日志，打印每一次 JNI 调用和系统
 
 > 这解释了为什么 `traceCode()` 和 `traceRead/Write()` 在开启后性能会急剧下降，因为它们本质上是在生成 TRACE 和 MEMORY 级别的日志。
 
-### 🎯 日志重定向：将输出写入文件
+###  日志重定向：将输出写入文件
 
 当日志量较大时（如 `traceRead` 的范围超过 `0x10000`），unidbg 会自动将 Trace 输出重定向到文件。对于 JNI 日志或自定义输出，你也可以手动重定向：
 
@@ -1091,13 +1093,13 @@ try (PrintStream traceStream = new PrintStream(new File("memory_trace.txt"))) {
 }
 ```
 
-### 🧐 常见日志输出含义速查
+###  常见日志输出含义速查
 
 *   **JNI 调用日志**：格式通常为 `[时间] [线程] [类名.方法名] (参数类型)返回值`。用于确认 Java 方法是否被正确调用、参数和返回值是否符合预期。
 *   **系统调用警告（WARN）**：当 unidbg 遇到未实现的系统调用（SVC）时，会打印 `WARN` 日志。这是**补环境的重要线索**，提示你需要去实现对应的 SyscallHandler。
 *   **内存访问日志**：格式如 `{date} Memory READ/WRITE at 0x{addr}, data size = ..., data value = ..., PC=..., LR=...`。每行都包含 **PC 和 LR**，让你能同时定位到“哪块内存被访问”和“哪条指令访问的、来自哪个调用”。
 
-### ⚡ 性能考量与最佳实践
+###  性能考量与最佳实践
 
 日志系统是**性能与可观测性之间的权衡**。遵循以下原则可以平衡二者：
 
@@ -1115,7 +1117,7 @@ try (PrintStream traceStream = new PrintStream(new File("memory_trace.txt"))) {
 ## 创建虚拟机
 在 unidbg 中，创建虚拟机（VM）是加载 SO 和补全 JNI 环境的前提。`VM` 本质上是一个 **Dalvik 虚拟机的模拟实现**，负责管理 Java 类、对象、JNI 引用以及 Java 方法的调用。创建方式主要有三种，核心区别在于**是否传入 APK 文件**。
 
-### 🏗️ 三种创建方式
+###  三种创建方式
 
 #### 方式一：不传参数（最基础）
 
@@ -1150,7 +1152,7 @@ VM vm = emulator.createDalvikVM("/path/to/target.apk");
 ```
 与方式二等价，内部会转换为 `File` 对象，属于便捷重载。
 
-### 🔗 创建后的必要配置
+###  创建后的必要配置
 
 创建 VM 后，通常需要完成以下配置才能正常执行 SO：
 
@@ -1176,7 +1178,7 @@ Module module = dm.getModule();
 ```
 第二个参数 `true` 表示自动调用 `JNI_OnLoad`。**对于动态注册 JNI 函数的 SO，这一步至关重要**——它会触发 `RegisterNatives`，把 JNI 函数注册到 VM 中。
 
-### 📊 三种创建方式对比
+###  三种创建方式对比
 
 | 创建方式 | 包名/签名 | 适用场景 | 推荐度 |
 | :--- | :--- | :--- | :--- |
@@ -1184,7 +1186,7 @@ Module module = dm.getModule();
 | `createDalvikVM(File)` | ✅ 自动解析 | **绝大多数场景** | ★★★★★ |
 | `createDalvikVM(String)` | ✅ 自动解析 | 同上，语法糖 | ★★★★★ |
 
-### 💡 最佳实践
+###  最佳实践
 
 **1. 优先传入 APK**
 ```java
@@ -1212,7 +1214,7 @@ DalvikModule dm = vm.loadLibrary(new File("libtarget.so"), true);
 **6. 版本兼容性**
 不同版本的 unidbg 中 `createDalvikVM` 的签名可能略有差异。如果 IDE 提示方法不存在，检查 `AndroidEmulator` 接口中该方法的定义，确认是否需要调整调用方式。
 
-### 💎 总结
+###  总结
 
 创建虚拟机的核心就一句话：**`emulator.createDalvikVM(new File("target.apk"))`**。传入 APK 能自动完成大部分环境初始化，是 unidbg 补环境工作中**性价比最高的一步**。创建后务必设置 `setJni` 和 `setVerbose`，再调用 `loadLibrary` 加载 SO，就完成了 unidbg 的标准启动流程。
 
@@ -1221,7 +1223,7 @@ DalvikModule dm = vm.loadLibrary(new File("libtarget.so"), true);
 ## 加载so
 在 unidbg 中加载 SO 文件，核心 API 是 `VM.loadLibrary()`。它负责将 ELF 文件映射到模拟内存、解析符号、重定位，并可选地触发 `JNI_OnLoad`。理解加载流程和时机，是 SO 模拟执行的关键一步。
 
-### 🚀 核心 API：`VM.loadLibrary()`
+###  核心 API：`VM.loadLibrary()`
 
 ```java
 DalvikModule dm = vm.loadLibrary(File file, boolean forceCallInit);
@@ -1239,7 +1241,7 @@ DalvikModule dm = vm.loadLibrary(new File("libtarget.so"), true);
 Module module = dm.getModule(); // 获取底层 Module 对象
 ```
 
-### ⚙️ 加载流程详解
+###  加载流程详解
 
 `loadLibrary` 内部完成的步骤：
 
@@ -1249,7 +1251,7 @@ Module module = dm.getModule(); // 获取底层 Module 对象
 4. **符号解析与重定位**：处理导入符号，将 GOT/PLT 表中的引用指向正确地址。
 5. **调用 `JNI_OnLoad`**（如果 `forceCallInit=true`）：触发 SO 的初始化逻辑。
 
-### 🔑 `forceCallInit` 参数的关键作用
+###  `forceCallInit` 参数的关键作用
 
 这个参数决定了是否自动调用 `JNI_OnLoad`，对动态注册的 SO 至关重要。
 
@@ -1265,7 +1267,7 @@ Module module = dm.getModule(); // 获取底层 Module 对象
 dm.callJNI_OnLoad(emulator);
 ```
 
-### 📦 系统库支持：`LibraryResolver`
+###  系统库支持：`LibraryResolver`
 
 加载 SO 前，必须设置 `LibraryResolver`，否则依赖的系统库（如 `libc.so`）无法解析。
 
@@ -1276,7 +1278,7 @@ memory.setLibraryResolver(new AndroidResolver(23)); // 支持 Android 6.0 (SDK 2
 
 **AndroidResolver 的作用**：根据指定的 SDK 版本，提供对应的系统库桩实现。如果不设置，SO 在重定位阶段就会因找不到 `libc.so` 等符号而失败。
 
-### 🔗 加载多个 SO 的顺序
+###  加载多个 SO 的顺序
 
 当一个应用包含多个 SO 且相互依赖时，加载顺序很重要：
 
@@ -1289,7 +1291,7 @@ vm.loadLibrary(new File("libtarget.so"), true);
 
 **原则**：**被依赖的库先加载**。如果主库依赖其他自定义 SO，需要先加载被依赖的库，否则主库重定位时会找不到符号。
 
-### 🛠️ 加载后的常用操作
+###  加载后的常用操作
 
 #### 查找符号并调用函数
 
@@ -1308,7 +1310,7 @@ Number ret = clazz.callStaticJniMethodObject(emulator,
     "encrypt(Ljava/lang/String;)Ljava/lang/String;", "input");
 ```
 
-### ⚠️ 常见问题与排查
+###  常见问题与排查
 
 **1. `loadLibrary` 抛出 `IOException` 或 `IllegalStateException`**
 
@@ -1332,7 +1334,7 @@ Number ret = clazz.callStaticJniMethodObject(emulator,
 **原因**：`createDalvikVM` 未传入 APK，或 APK 与 SO 不匹配。
 **排查**：使用 `vm.createDalvikVM(new File("target.apk"))` 传入正确 APK。
 
-### 💡 最佳实践
+###  最佳实践
 
 1. **始终传入 APK 创建 VM**：`vm.createDalvikVM(new File("target.apk"))`，自动补全包名和签名。
 2. **`forceCallInit` 设为 `true`**：除非有特殊原因，否则保持 `true`，确保动态注册的 JNI 函数可用。
@@ -1341,7 +1343,7 @@ Number ret = clazz.callStaticJniMethodObject(emulator,
 5. **多 SO 按依赖顺序加载**：被依赖的库先加载，避免符号解析失败。
 6. **加载后先验证符号**：通过 `findSymbolByName` 确认目标函数存在，再调用，避免无效操作。
 
-### 💎 总结
+### 总结
 
 加载 SO 的标准流程可以概括为四步：
 
@@ -1370,7 +1372,7 @@ Number ret = module.callFunction(emulator, symbol.getValue(), args);
 ## 加载依赖模块
 在 unidbg 中加载依赖模块，是确保目标 SO 能正常重定位和执行的关键。unidbg 的依赖加载机制有其特定的行为，理解它才能避免“函数找不到”或“库加载失败”等问题。
 
-### 🏗️ 依赖加载的核心机制
+### 依赖加载的核心机制
 
 unidbg 的 ELF 加载器在解析 SO 文件时，会读取其 `.dynamic` 段中的 **`DT_NEEDED`** 条目，这些条目列出了该 SO 依赖的其他共享库名称。
 
@@ -1382,7 +1384,7 @@ unidbg 的 ELF 加载器在解析 SO 文件时，会读取其 `.dynamic` 段中�
 3. **按序加载**：被依赖的库必须先于依赖它的库加载。
 4. **符号重定位**：加载完成后，unidbg 解析并重定位目标 SO 的导入符号。
 
-### 🎯 系统库依赖：AndroidResolver
+###  系统库依赖：AndroidResolver
 
 对于 `libc.so`、`libm.so`、`liblog.so` 等 Android 系统库，unidbg 通过 **`AndroidResolver`** 来提供桩实现，**无需你手动加载这些库的真实文件**。
 
@@ -1396,7 +1398,7 @@ memory.setLibraryResolver(new AndroidResolver(23));
 
 **`AndroidResolver` 的工作方式**：它实现了 `LibraryResolver` 接口，在 `resolveLibrary()` 方法中，根据指定的 SDK 版本（19 或 23），从类路径下的 `/android/sdk{sdk}/lib{32|64}/` 目录中查找对应的系统库文件。
 
-### 📦 自定义依赖库：显式加载
+###  自定义依赖库：显式加载
 
 对于应用自身的 SO 依赖（如 `libc++_shared.so`、`libtprt.so`、`libfoundrycomm.so` 等），必须**手动显式加载**。
 
@@ -1416,7 +1418,7 @@ DalvikModule dm = vm.loadLibrary(new File("libs/libtarget.so"), true);
 
 **一个真实案例**：在模拟腾讯手游加速器的 `libnetcomm.so`（TPRT 保护）时，必须**先显式加载 `libtprt.so` 和 `libfoundrycomm.so`**，因为 `vm.loadLibrary` 不会递归加载这些 `NEEDED` 依赖。
 
-### 🔍 路径配置：addLibrarySearchPath
+###  路径配置：addLibrarySearchPath
 
 如果依赖库与目标 SO 不在同一目录，或者你希望 unidbg 在指定路径中自动查找依赖，可以使用 **`addLibrarySearchPath`** 方法。
 
@@ -1427,7 +1429,7 @@ emulator.getMemory().addLibrarySearchPath("/path/to/your/libs");
 
 配置搜索路径后，unidbg 在解析 `DT_NEEDED` 时，会尝试在这些路径中定位依赖库文件，简化手动指定每个依赖库路径的繁琐。
 
-### 🛠️ 排查依赖加载问题的实用工具
+### 排查依赖加载问题的实用工具
 
 当遇到“Library not found”或“Symbol not found”错误时，以下工具能帮你快速定位问题：
 
@@ -1444,7 +1446,7 @@ emulator.getMemory().addLibrarySearchPath("/path/to/your/libs");
 3. 如果依赖已加载但符号仍找不到，用 `nm -D` 确认依赖库中确实导出了该符号。
 4. 如果符号存在但仍报错，检查**加载顺序**是否正确——被依赖的库是否先于目标库加载。
 
-### ⚠️ 常见陷阱与注意事项
+###  常见陷阱与注意事项
 
 **1. 动态加载（dlopen）的依赖**
 
@@ -1462,7 +1464,7 @@ emulator.getMemory().addLibrarySearchPath("/path/to/your/libs");
 
 `AndroidResolver` 提供的系统库是**桩实现**，并非真实的 Android 系统库。对于大多数标准符号（如 `malloc`、`memcpy`、`pthread_create` 等），unidbg 已有实现。但若 SO 调用了 `AndroidResolver` 中未实现的系统符号，仍需手动通过 `AbstractJni` 或自定义 `LibraryResolver` 来补全。
 
-### 💡 最佳实践总结
+###  最佳实践总结
 
 1. **先设置 `AndroidResolver`**，让 unidbg 自动处理系统库依赖。
 2. **用 `readelf -d` 分析目标 SO**，明确所有 `DT_NEEDED` 依赖。
@@ -1564,13 +1566,13 @@ public class WeiBo extends AbstractJni {
 ## unidbg的虚拟模块
 `VirtualModule`（虚拟模块）是 Unidbg 为解决系统库依赖问题而设计的核心机制。它允许你用 Java 代码来“伪造”一个原本不存在的 SO 库，从而让目标 SO 文件能够正常加载和运行。
 
-### 🎯 为什么需要虚拟模块？
+###  为什么需要虚拟模块？
 
 在真实 Android 系统中，一个 SO 文件往往依赖大量的系统库（如 `libandroid.so`、`libmediandk.so`、`libjnigraphics.so` 等）。Unidbg 不可能完整模拟整个 Android 系统环境，因此设计了 `VirtualModule` 机制来“补”上这些缺失的库。
 
 它的工作原理是：Unidbg 将 Java 实现的函数注册为一个“看起来像真 SO 的模块”，当目标 SO 通过 PLT 跳转调用这些函数时，会触发 SVC 指令，Unidbg 接管并执行对应的 Java 代码。
 
-### 📦 Unidbg 自带的虚拟模块
+###  Unidbg 自带的虚拟模块
 
 Unidbg 已经内置了一些常用的 Android 虚拟模块，位于 `com.github.unidbg.virtualmodule.android` 包下：
 
@@ -1593,7 +1595,7 @@ new JniGraphics(emulator, vm).register(memory);
 new MediaNdkModule(emulator, vm).register(memory);
 ```
 
-### 🛠️ 创建自定义虚拟模块
+###  创建自定义虚拟模块
 
 当目标 SO 依赖的库不在 Unidbg 内置列表中时，就需要自定义虚拟模块。核心是继承 `VirtualModule<T>` 抽象类，并实现 `onInitialize` 方法，在其中定义该模块导出的符号及其 Java 实现。
 
@@ -1656,7 +1658,7 @@ new MyCustomModule(emulator, vm).register(memory);
 DalvikModule dm = vm.loadLibrary(new File("libtarget.so"), true);
 ```
 
-### 💡 完整示例：自定义一个返回固定字符串的函数
+###  完整示例：自定义一个返回固定字符串的函数
 
 假设目标 SO 依赖 `libcustom.so` 中的 `get_secret_key` 函数，我们需要让它返回 `"unidbg_key"`：
 
@@ -1692,7 +1694,7 @@ public class CustomModule extends VirtualModule<VM> {
 }
 ```
 
-### ⚠️ 关键注意事项
+###  关键注意事项
 
 **注册时机至关重要**：虚拟模块必须在 `vm.loadLibrary()` **之前**注册。因为 PLT 表的解析是在加载目标 SO 时完成的，PLT 表项指向的桩代码地址在那一刻就被固定下来了。之后再注册虚拟模块，目标 SO 的 PLT 表中没有对应记录，调用就会失败。
 
@@ -1707,7 +1709,7 @@ public class CustomModule extends VirtualModule<VM> {
 ## svc软中断与jni调用
 unidbg 通过巧妙复用 ARM 架构的 **SVC（Supervisor Call，管理调用）** 指令，将所有外部交互——包括 JNI 调用、系统调用和 Hook 回调——统一映射到同一个入口进行处理，从而实现了高效、透明的模拟执行。
 
-### 🧠 设计理念：一条指令统一所有外部交互
+###  设计理念：一条指令统一所有外部交互
 
 在真实的 Android 系统中，SVC 指令是用户态程序请求内核服务的唯一通道，`open`、`read`、`mmap` 等所有系统调用最终都收敛到 `svc #0` 这一条指令。
 
@@ -1718,7 +1720,7 @@ unidbg 的天才设计在于**复用**了这一机制。它不仅在 SVC 上模�
 - **后端无关性**：由于 SVC 是 CPU 指令，所有后端（Unicorn、Dynarmic、KVM 等）都能触发并处理它，因此 JNI 调用和系统调用在所有后端上都能正常工作。
 - **`intno=2` 的普遍性**：几乎所有 unidbg 报错中都出现的 `intno=2`，正是 SVC 异常对应的中断编号。
 
-### ⚙️ 核心机制：JNI 函数表的 SVC 化注册
+### 核心机制：JNI 函数表的 SVC 化注册
 
 unidbg 的 JNI 模拟核心位于 `DalvikVM`（ARM32）和 `DalvikVM64`（ARM64）类中。在 VM 初始化时，它会**为每一个 JNI 函数注册一个 SVC 处理器**，并用这些处理器的地址填充 `JNIEnv` 和 `JavaVM` 的函数表。
 
@@ -1742,7 +1744,7 @@ Pointer _FindClass = svcMemory.registerSvc(new ArmSvc() {
 
 `DalvikVM64` 中 `registerSvc` 的调用数量极多，涵盖了 JNI 规范定义的约 200 多个函数，包括 `GetVersion`、`FindClass`、`NewObject`、`GetMethodID`、`CallObjectMethod`、`GetFieldID`、`NewGlobalRef` 等所有核心类别。
 
-### 🔗 完整调用链路：从 SO 到 Java
+###  完整调用链路：从 SO 到 Java
 
 当 SO 中的代码调用一个 JNI 函数时，完整的执行链路如下：
 
@@ -1754,7 +1756,7 @@ Pointer _FindClass = svcMemory.registerSvc(new ArmSvc() {
 6. **参数提取与执行**：处理器通过 `RegisterContext` 从 ARM 寄存器中提取参数（如 `JNIEnv*`、`jclass`、方法签名等），然后执行相应的 JNI 操作（如类查找、方法调用）。
 7. **结果返回**：处理器的返回值通过 `R0`（ARM32）或 `X0`（ARM64）寄存器返回给 SO 代码，SO 继续执行。
 
-### 📊 与系统调用的区分
+### 与系统调用的区分
 
 unidbg 的 SVC 处理器需要区分两种 SVC 调用：
 
@@ -1765,7 +1767,7 @@ unidbg 的 SVC 处理器需要区分两种 SVC 调用：
 
 这种区分确保了 unidbg 能够同时处理系统调用和 JNI 调用，而不会相互干扰。
 
-### 💎 总结
+###  总结
 
 unidbg 的 SVC 机制是其**最核心的设计之一**。它将 JNI 调用、系统调用、Hook 回调等所有外部交互统一映射到 SVC 指令上，通过 **`svcMemory.registerSvc()` 注册处理器**、**PC 地址作为分发标识**、**寄存器传递参数和返回值**的方式，构建了一条从 Native 代码到 Java 世界的完整链路。理解了这个机制，就能明白为什么 unidbg 的 JNI 调用在所有后端上都能工作，以及为什么 JNI 报错和系统调用报错的栈帧如此相似。
 
@@ -2192,29 +2194,29 @@ public UnidbgPointer onRegister(SvcMemory svcMemory, int svcNumber) {
 ```
 流程如下:
 1. 创建 `ArmSvc`并实现handle方法。
-    
+   
 2. 调用 `registerSvc(svc)`。
-    
+   
 3. `registerSvc` 分配唯一 SVC 编号(number)，并存入 `svcMap`。
-    
+   
 4. 调用 `svc.onRegister(this, number)`。
-    
+   
 5. `onRegister` 在 `SvcMemory` 中生成：
 ```d
     svc #number
     bx lr
 ```
-    
+
 6. 返回这段代码的地址。
-    
+   
 7. 目标程序调用这个地址时：
-    
+   
     - 执行 `svc #number`，触发模拟器异常。
-        
+      
     - Unidbg 捕获异常，根据 `number` 从 `svcMap` 找到对应的 `Svc`。
-        
+      
     - 调用该 `Svc` 的处理逻辑(重写的handle方法)。
-        
+      
     - 处理完后继续执行 `bx lr`，返回到调用者。
 
 
@@ -2223,31 +2225,31 @@ public UnidbgPointer onRegister(SvcMemory svcMemory, int svcNumber) {
 ## 源码分析unidbg模拟执行so时调用java层方法
 首先我们要知道安卓so层调用java层函数的过程。
 1. **获取 JNIEnv 指针**
-    
+   
     - 如果当前线程是由 Java 调用的 Native 方法，`JNIEnv*` 会作为参数传入。
-        
+      
     - 如果是 Native 自己创建的线程，需要先通过 `JavaVM->AttachCurrentThread` 获取 `JNIEnv`，调用结束后 `DetachCurrentThread`。
-        
+    
 2. **获取目标 Java 类的 `jclass`**
-    
+   
     - 使用 `FindClass("com/example/MyClass")`（注意包名用 `/` 分隔）。
-        
+      
     - 或者从已有对象调用 `GetObjectClass`。
-        
+    
 3. **获取方法 ID**
-    
+   
     - 实例方法：`GetMethodID(clazz, "methodName", "签名")`
-        
+      
     - 静态方法：`GetStaticMethodID(clazz, "methodName", "签名")`
-        
+      
     - 方法签名可通过 `javap -s -p 类名` 获取。
-        
-4. **调用方法**
     
+4. **调用方法**
+   
     - 实例方法：`Call<Type>Method(obj, methodID, 参数...)`
-        
+      
     - 静态方法：`CallStatic<Type>Method(clazz, methodID, 参数...)`
-        
+      
     - 类型包括 `Void`, `Int`, `Boolean`, `Object` 等。
 
 根据这个过程，我们看看unidbg是如何在模拟执行so时调用java层方法的。
@@ -2805,9 +2807,9 @@ public class ProxyDvmObject extends DvmObject<Object> {
 unidbg 在模拟这些 JNI 函数时，采用了不同的策略：
 
 - **对于 `A` 后缀函数**：unidbg 的 DalvikVM 内部会识别函数类型，并期望 native 代码传入一个指向 `jvalue` 数组的指针。它会从该内存地址开始，按照方法签名依次读取参数值。这与 `V` 后缀函数形成对比，后者在 unidbg 中对应的是 `VarList` 类。
-    
+  
 - **对于 `V` 后缀函数**：unidbg 使用 **`VarList`** 类来封装 `va_list`，提供了 `getIntArg(int)`、`getObjectArg(int)` 等方法来顺序或按索引提取参数。
-    
+  
 - **对于无后缀函数**：unidbg 使用 **`VarArg`** 类，它提供了 `getObjectArg(int)` 等方法，可以直接按索引获取参数，这在补环境时非常方便。
 
 
