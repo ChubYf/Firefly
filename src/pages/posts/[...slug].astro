@@ -48,14 +48,6 @@ const { Content, headings } = await render(entry);
 
 const { remarkPluginFrontmatter } = await render(entry);
 
-const bannerPostMeta = {
-	title: entry.data.title,
-	published: entry.data.published,
-	updated: entry.data.updated,
-	words: remarkPluginFrontmatter.words,
-	minutes: remarkPluginFrontmatter.minutes,
-};
-
 // 处理随机图：如果image为"api"，则从配置的API获取随机图
 const processedImage = processCoverImageSync(entry.data.image, entry.id);
 const apiUrls = getApiUrlList(entry.data.image, entry.id);
@@ -140,7 +132,6 @@ const relatedPosts = await getRelatedPosts(entry, 5);
   postSlug={entry.id}
   postCategory={entry.data.category || undefined}
   headings={headings}
-  bannerPostMeta={bannerPostMeta}
 >
   <!-- KaTeX 按需加载 - 仅在文章页面 -->
   <KatexManager slot="head" />
@@ -157,7 +148,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
     <div
       id="post-container"
       class:list={[
-        "card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
+        "card-base z-10 px-4 md:px-9 pt-6 pb-4 relative w-full ",
         {},
       ]}
     >
@@ -260,7 +251,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
 
       {entry.data.password ? (
         <EncryptedPost password={entry.data.password} slug={entry.id} hint={entry.data.passwordHint}>
-          <Markdown class="mb-6 markdown-content onload-animation">
+          <Markdown class="mb-6 markdown-content article-content onload-animation">
             <Content />
           </Markdown>
 
@@ -348,7 +339,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
         </EncryptedPost>
       ) : (
         <>
-          <Markdown class="mb-6 markdown-content onload-animation">
+          <Markdown class="mb-6 markdown-content article-content onload-animation">
             <Content />
           </Markdown>
 

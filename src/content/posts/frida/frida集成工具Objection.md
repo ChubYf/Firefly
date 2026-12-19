@@ -1,7 +1,7 @@
 ---
-title: frida在native层hook
+title: frida集成工具Objection
 published: 2026-09-05
-description: frida在native层hook
+description: frida集成工具Objection
 image: ./cover.jpg
 tags: [frida]
 category: frida

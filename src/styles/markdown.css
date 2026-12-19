@@ -150,6 +150,29 @@
   }
 }
 
+/* 文章页普通文字保持舒适行长，技术内容保留容器宽度。 */
+.article-content {
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.article-content :where(p, ul, ol, blockquote, dl, details) {
+  max-width: 48rem;
+}
+
+.article-content :where(h1, h2, h3, h4, h5, h6) {
+  max-width: 52rem;
+}
+
+.article-content > :where(.expressive-code, .horizontal-scroll-container, .image-grid, table, .katex-display-container) {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .article-content {
+    line-height: 1.75;
+  }
+}
 
 .custom-md {
   table {

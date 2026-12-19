@@ -130,7 +130,9 @@ export class TOCManager {
 		}
 
 		this.minDepth = this.calculateMinDepth(headings);
-		const filteredHeadings = this.filterHeadings(headings);
+		const filteredHeadings = this.filterHeadings(headings).filter(
+			(heading) => heading.id,
+		);
 
 		if (filteredHeadings.length === 0) {
 			return this.getEmptyStateHTML();
@@ -139,13 +141,19 @@ export class TOCManager {
 		let tocHTML = "";
 		let heading1Count = 1;
 
-		filteredHeadings.forEach((heading) => {
-			const depth = Number.parseInt(heading.tagName.charAt(1), 10);
-			const depthLevel =
-				depth === this.minDepth ? 0 : depth === this.minDepth + 1 ? 1 : 2;
+		const openDepths: number[] = [];
 
-			if (!heading.id) {
-				return;
+		filteredHeadings.forEach((heading, index) => {
+			const depth = Number(heading.tagName[1]);
+			const depthLevel = Math.min(depth - this.minDepth, 2);
+			const hasChildren =
+				Number(filteredHeadings[index + 1]?.tagName[1]) > depth;
+			const groupId = `${this.contentId}-group-${index}`;
+
+			// 遇到同级或上级标题时结束子目录，允许正文跳过标题层级。
+			while (openDepths.length && openDepths[openDepths.length - 1] >= depth) {
+				openDepths.pop();
+				tocHTML += "</div>";
 			}
 
 			const badgeContent = this.generateBadgeContent(depth, heading1Count);
@@ -178,22 +186,28 @@ export class TOCManager {
 			}
 
 			const escapedHeadingText = this.escapeHtmlAttr(headingText);
+			const headingId = this.escapeHtmlAttr(heading.id);
+			const toggle = hasChildren
+				? `<button type="button" class="toc-toggle" aria-expanded="false"
+					aria-controls="${groupId}" aria-label="${escapedHeadingText}"></button>`
+				: "";
 
 			tocHTML += `
-        <a 
-          href="#${heading.id}" 
-			  class="toc-item toc-level-${depthLevel}"
-          data-heading-id="${heading.id}"
-		  aria-label="${escapedHeadingText}"
-		  title="${escapedHeadingText}"
-        >
-			  <div class="toc-badge ${depth === this.minDepth ? "toc-badge-index" : ""}">
-            ${badgeContent}
-          </div>
-			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${headingText}</div>
-        </a>
-      `;
+				<div class="toc-row toc-level-${depthLevel}">
+					${toggle}
+					<a href="#${headingId}" class="toc-item" data-heading-id="${headingId}"
+						aria-label="${escapedHeadingText}" title="${escapedHeadingText}">
+						<div class="toc-badge ${depth === this.minDepth ? "toc-badge-index" : ""}">${badgeContent}</div>
+						<div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${escapedHeadingText}</div>
+					</a>
+				</div>`;
+
+			if (hasChildren) {
+				openDepths.push(depth);
+				tocHTML += `<div id="${groupId}" class="toc-children" hidden>`;
+			}
 		});
+		tocHTML += "</div>".repeat(openDepths.length);
 
 		tocHTML += `<div id="${this.indicatorId}" style="opacity: 0;" class="toc-active-indicator"></div>`;
 
@@ -259,7 +273,7 @@ export class TOCManager {
 	/**
 	 * 更新活动状态
 	 */
-	public updateActiveState(): void {
+	public updateActiveState(autoScroll = true): void {
 		if (!this.tocItems || this.tocItems.length === 0) return;
 
 		// 移除所有活动状态
@@ -267,27 +281,40 @@ export class TOCManager {
 			item.classList.remove("visible");
 		});
 
-		const visibleHeadingIds = this.getVisibleHeadingIds();
+		const visibleHeadingIds = new Set(this.getVisibleHeadingIds());
+		const activeItems = new Set<HTMLElement>();
+		for (const item of this.tocItems) {
+			if (
+				!item.dataset.headingId ||
+				!visibleHeadingIds.has(item.dataset.headingId)
+			) {
+				continue;
+			}
 
-		// 找到对应的TOC项并添加活动状态
-		const activeItems = this.tocItems.filter((item) => {
-			const headingId = item.dataset.headingId;
-			return headingId && visibleHeadingIds.includes(headingId);
-		});
+			// 子目录收起时，高亮最近的可见父标题，不自动展开。
+			let active = item;
+			let group = active.closest(".toc-children[hidden]");
+			while (group) {
+				const parent =
+					group.previousElementSibling?.querySelector<HTMLElement>(".toc-item");
+				if (!parent) break;
+				active = parent;
+				group = active.closest(".toc-children[hidden]");
+			}
+			active.classList.add("visible");
+			activeItems.add(active);
+		}
 
-		// 添加活动状态
-		activeItems.forEach((item) => {
-			item.classList.add("visible");
-		});
-
-		// 更新活动指示器
-		this.updateActiveIndicator(activeItems);
+		this.updateActiveIndicator([...activeItems], autoScroll);
 	}
 
 	/**
 	 * 更新活动指示器
 	 */
-	private updateActiveIndicator(activeItems: HTMLElement[]): void {
+	private updateActiveIndicator(
+		activeItems: HTMLElement[],
+		autoScroll: boolean,
+	): void {
 		const indicator = document.getElementById(this.indicatorId);
 		if (!indicator || !this.tocItems.length) return;
 
@@ -314,7 +341,7 @@ export class TOCManager {
 		indicator.style.opacity = "1";
 
 		// 自动滚动到活动项
-		if (firstActive) {
+		if (autoScroll) {
 			this.scrollToActiveItem(firstActive);
 		}
 	}
@@ -420,6 +447,23 @@ export class TOCManager {
 		this.tocItems.forEach((item) => {
 			item.addEventListener("click", this.handleClick.bind(this));
 		});
+
+		const content = document.getElementById(this.contentId);
+		content
+			?.querySelectorAll<HTMLButtonElement>(".toc-toggle")
+			.forEach((button) => {
+				const group = document.getElementById(
+					button.getAttribute("aria-controls") || "",
+				);
+				if (!group) return;
+
+				button.addEventListener("click", () => {
+					group.hidden = !group.hidden;
+					button.setAttribute("aria-expanded", String(!group.hidden));
+					if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
+					this.updateActiveState(false);
+				});
+			});
 	}
 
 	/**
